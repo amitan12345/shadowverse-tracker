@@ -40,6 +40,7 @@ export default function Home() {
   const [editingDeckId, setEditingDeckId] = useState<string | null>(null);
   const [editingDeckName, setEditingDeckName] = useState('');
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // LocalStorageからデータを読み込む
   useEffect(() => {
@@ -51,14 +52,21 @@ export default function Home() {
         setCurrentDeckId(loadedDecks[0].id);
       }
     }
+    setIsLoaded(true);
   }, []);
 
   // データをLocalStorageに保存
   useEffect(() => {
+    // 初回ロード完了後のみLocalStorageを更新
+    if (!isLoaded) return;
+
     if (decks.length > 0) {
       localStorage.setItem('shadowverse-decks', JSON.stringify(decks));
+    } else {
+      // 全てのデッキが削除された場合はLocalStorageもクリア
+      localStorage.removeItem('shadowverse-decks');
     }
-  }, [decks]);
+  }, [decks, isLoaded]);
 
   const createDeck = () => {
     if (!newDeckName.trim()) return;
